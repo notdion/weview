@@ -1,0 +1,40 @@
+{
+  "name": "peerreview-cli",
+  "version": "1.0.0",
+  "description": "PeerReview CLI - Real-time code review for localhost environments",
+  "main": "dist/index.js",
+  "bin": {
+    "peerreview": "./bin/index.js"
+  },
+  "scripts": {
+    "dev": "tsup src/index.ts --watch --onSuccess 'node dist/index.js'",
+    "build": "tsup src/index.ts --format cjs --minify --clean",
+    "start": "node dist/index.js"
+  },
+  "keywords": [
+    "peer-review",
+    "code-review",
+    "localhost",
+    "cli"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.4",
+    "boxen": "^8.0.1",
+    "chalk": "^5.4.1",
+    "commander": "^13.1.0",
+    "express": "^4.21.2",
+    "http-proxy": "^1.18.1",
+    "localtunnel": "^2.0.2",
+    "node-notifier": "^10.0.1",
+    "ora": "^8.2.0",
+    "qrcode-terminal": "^0.12.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.2",
+    "@types/http-proxy": "^1.17.16",
+    "@types/node": "^22.15.3",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.3"
+  }
+}
