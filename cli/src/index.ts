@@ -1,7 +1,4 @@
 import { Command } from "commander";
-import { readFileSync } from "fs";
-import { join, dirname } from "path";
-import { fileURLToPath } from "url";
 
 const program = new Command();
 
@@ -86,8 +83,24 @@ program
     const targetPort = parseInt(port, 10);
     const proxyPort = parseInt(opts.proxyPort, 10);
 
-    const { getConfig, getApiBase } = await import("./config.js");
+    const { getConfig, getApiBase, checkForUpdates } = await import("./config.js");
     const config = getConfig();
+
+    // Version check
+    const updateInfo = await checkForUpdates();
+    if (updateInfo.updateAvailable) {
+      console.log(
+        chalk.yellow(
+          `  ⚠ A newer version (${updateInfo.latestVersion}) is available!`
+        )
+      );
+      console.log(
+        chalk.yellow(
+          `    Run: npm install -g peerreview-cli`
+        )
+      );
+      console.log("");
+    }
 
     if (!config.token) {
       console.log(

@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyCliToken } from "@/lib/auth";
+import { withRateLimit } from "@/lib/rate-limit";
 import type { Database } from "@/lib/database.types";
 
 const supabase = createClient<Database>(
@@ -30,6 +31,11 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  // Rate limit by IP
+  const ip = request.headers.get("x-forwarded-for") || "anonymous";
+  const rateLimitResponse = withRateLimit(`sessions-post:${ip}`);
+  if (rateLimitResponse) return rateLimitResponse;
+
   const authHeader = request.headers.get("authorization");
   const tokenResult = await verifyCliToken(authHeader);
 

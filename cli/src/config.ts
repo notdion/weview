@@ -48,3 +48,54 @@ export function getToken(): string | null {
   const config = getConfig();
   return config.token || process.env.PEERREVIEW_TOKEN || null;
 }
+
+export function getEnvironment(): "development" | "production" {
+  return (
+    (process.env.PEERREVIEW_ENV as "development" | "production") ||
+    (process.env.NODE_ENV === "production" ? "production" : "development")
+  );
+}
+
+export const CLI_VERSION = "1.0.0";
+
+export async function checkForUpdates(): Promise<{
+  updateAvailable: boolean;
+  latestVersion?: string;
+  updateUrl?: string;
+}> {
+  try {
+    const apiBase = getApiBase();
+    const response = await fetch(`${apiBase}/api/version`);
+
+    if (!response.ok) return { updateAvailable: false };
+
+    const data = await response.json();
+    const minVersion = data.minCliVersion;
+
+    if (compareVersions(CLI_VERSION, minVersion) < 0) {
+      return {
+        updateAvailable: true,
+        latestVersion: data.version,
+        updateUrl: data.updateUrl,
+      };
+    }
+
+    return { updateAvailable: false };
+  } catch {
+    return { updateAvailable: false };
+  }
+}
+
+function compareVersions(a: string, b: string): number {
+  const aParts = a.split(".").map(Number);
+  const bParts = b.split(".").map(Number);
+
+  for (let i = 0; i < 3; i++) {
+    const aVal = aParts[i] || 0;
+    const bVal = bParts[i] || 0;
+    if (aVal < bVal) return -1;
+    if (aVal > bVal) return 1;
+  }
+
+  return 0;
+}
