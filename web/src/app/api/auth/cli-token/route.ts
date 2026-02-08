@@ -1,6 +1,8 @@
 import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { randomBytes } from "crypto";
+import type { Database } from "@/lib/database.types";
 
 export async function POST(request: Request) {
   const supabase = await createSupabaseServerClient();
@@ -18,7 +20,13 @@ export async function POST(request: Request) {
   // Generate a secure token
   const token = `pr_${randomBytes(32).toString("hex")}`;
 
-  const { data, error } = await supabase
+  // Use a direct client for the insert (to avoid RLS type issues)
+  const adminClient = createClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
+
+  const { data, error } = await adminClient
     .from("cli_tokens")
     .insert({
       user_id: user.id,
